@@ -33,7 +33,7 @@
         "@angular/router": "^18.2.13",
         "@crczp/d3-service": "file:../.built/d3-service.tgz",
         "@crczp/hurdling-visualization": "file:../.built/trainings-hurdling-visualization.tgz",
-        "@crczp/overview-visualization": "file:../trainings-visualization-overview/dist/overview-visualization",
+        "@crczp/overview-visualization": "file:../.built/trainings-visualization-overview.tgz",
         "@crczp/theme": "file:../.built/frontend-theme.tgz",
         "@sentinel/auth": "^18.0.3",
         "@sentinel/common": "^18.0.4",
