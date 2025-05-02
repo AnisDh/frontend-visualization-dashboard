@@ -2,13 +2,13 @@ import { ChangeDetectorRef, Component, HostListener, Input, OnInit } from '@angu
 import { take } from 'rxjs/operators';
 import {
     HurdlingVisualizationData,
-    Trainee,
-    TraineeView,
+    SubjectDisplayTypeEnum,
     VisualizationsDataService,
 } from '@crczp/hurdling-visualization';
 import { D3, D3Service } from '@crczp/d3-service';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { MatSelectChange } from '@angular/material/select';
+import { ProgressSubjectData } from '@crczp/hurdling-visualization/lib/visualization/models/progress-subject-progress-data';
 
 @Component({
     selector: 'crczp-dashboard',
@@ -17,6 +17,7 @@ import { MatSelectChange } from '@angular/material/select';
 })
 export class DashboardComponent implements OnInit {
     @Input() trainingInstanceId: number;
+    @Input() isCoop: boolean = false;
     @Input() trainingDefinitionId: number;
     @Input() hasReferenceSolution: boolean;
 
@@ -25,7 +26,7 @@ export class DashboardComponent implements OnInit {
         innerWidth > 1550 ? { width: innerWidth * 0.36, height: 400 } : { width: innerWidth * 0.7, height: 400 };
     timelineSize =
         innerWidth > 1550 ? { width: innerWidth * 0.33, height: 400 } : { width: innerWidth * 0.7, height: 400 };
-    selectedTraineeView: TraineeView = TraineeView.Avatar;
+    selectedSubjectView: SubjectDisplayTypeEnum = SubjectDisplayTypeEnum.Avatar;
 
     private highlightedTraineeSubject$: BehaviorSubject<number> = new BehaviorSubject(null);
     highlightedTrainee$: Observable<number> = this.highlightedTraineeSubject$.asObservable();
@@ -36,8 +37,8 @@ export class DashboardComponent implements OnInit {
     private lineTraineesSubject$: BehaviorSubject<number[]> = new BehaviorSubject([]);
     lineTrainees$: Observable<number[]> = this.lineTraineesSubject$.asObservable();
 
-    private hurdlingTraineesSubject$: BehaviorSubject<Trainee[]> = new BehaviorSubject([]);
-    hurdlingTrainees$: Observable<Trainee[]> = this.hurdlingTraineesSubject$.asObservable();
+    private hurdlingTraineesSubject$: BehaviorSubject<ProgressSubjectData[]> = new BehaviorSubject([]);
+    hurdlingSubjects$: Observable<ProgressSubjectData[]> = this.hurdlingTraineesSubject$.asObservable();
 
     private hurdlingSelectedTraineesSubject$: BehaviorSubject<number[]> = new BehaviorSubject([]);
     hurdlingSelectedTrainees$: Observable<number[]> = this.hurdlingSelectedTraineesSubject$.asObservable();
@@ -80,11 +81,11 @@ export class DashboardComponent implements OnInit {
      */
     togglePlayerView(view: MatSelectChange): void {
         if (view.value === 'name') {
-            this.selectedTraineeView = TraineeView.Name;
+            this.selectedSubjectView = SubjectDisplayTypeEnum.Name;
         } else if (view.value === 'both') {
-            this.selectedTraineeView = TraineeView.Both;
+            this.selectedSubjectView = SubjectDisplayTypeEnum.Both;
         } else {
-            this.selectedTraineeView = TraineeView.Avatar;
+            this.selectedSubjectView = SubjectDisplayTypeEnum.Avatar;
         }
     }
 
@@ -117,7 +118,7 @@ export class DashboardComponent implements OnInit {
      * Updates subject of currently selected trainees from event emitted by hurdling player selection component
      * @param selectedTrainees selected trainees
      */
-    traineeFilterChange(selectedTrainees: Trainee[]): void {
+    traineeFilterChange(selectedTrainees: ProgressSubjectData[]): void {
         this.lineTraineesSubject$.next(this.updateLineTrainees(selectedTrainees));
         this.hurdlingTraineesSubject$.next(selectedTrainees);
         this.filteredTraineesSubject$.next(selectedTrainees.map((trainee) => trainee.trainingRunId));
@@ -142,7 +143,7 @@ export class DashboardComponent implements OnInit {
         this.visualizationDataService.getData(this.trainingInstanceId).pipe(take(1)).subscribe();
     }
 
-    private updateLineTrainees(trainees: Trainee[]): number[] {
+    private updateLineTrainees(trainees: ProgressSubjectData[]): number[] {
         const gridSelected: number[] = trainees.map((trainee) => trainee.trainingRunId);
         return this.hurdlingSelectedTraineesSubject$
             .getValue()

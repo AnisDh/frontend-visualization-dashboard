@@ -15,7 +15,7 @@
                 <div class="display-selection">
                     <mat-form-field appearance="fill">
                         <mat-label>Trainee display</mat-label>
-                        <mat-select [(value)]="selectedTraineeView" (selectionChange)="togglePlayerView($event)">
+                        <mat-select [(value)]="selectedSubjectView" (selectionChange)="togglePlayerView($event)">
                             <mat-option [value]="'avatar'">Avatar</mat-option>
                             <mat-option [value]="'name'">Name</mat-option>
                             <mat-option [value]="'both'">Avatar + Name</mat-option>
@@ -26,11 +26,12 @@
         </mat-expansion-panel>
         <!-- TRAINEE SELECTION  -->
         <div class="trainee-selection" *ngIf="visualizationData$ | async">
-            <crczp-viz-hurdling-trainee-selection
+            <crczp-viz-hurdling-subject-selection
+                [isCoop]="isCoop"
                 [visualizationData]="visualizationData$ | async"
-                [selectedTraineeView]="selectedTraineeView"
-                (filteredTraineesChange)="traineeFilterChange($event)">
-            </crczp-viz-hurdling-trainee-selection>
+                [selectedSubjectDisplay]="selectedSubjectView"
+                (filteredSubjectsChange)="traineeFilterChange($event)">
+            </crczp-viz-hurdling-subject-selection>
         </div>
 
         <!-- DASHBOARD CONTENT  -->
@@ -39,13 +40,13 @@
             <div class="vis hurdling-content" style="display: block; justify-content: center;">
                 <div *ngIf="visualizationData$ | async" class="name-header">Training Overview</div>
                 <crczp-hurdling-visualization
-                    (highlightedTrainee)="highlightTraineeChange($event)"
-                    (outputSelectedTrainees)="selectedTraineesChange($event)"
+                    (highlightedSubject)="highlightTraineeChange($event)"
+                    (outputSelectedSubjects)="selectedTraineesChange($event)"
                     [setDashboardView]=true
                     [isStandalone]="true"
-                    [selectedTraineeView]="selectedTraineeView"
+                    [selectedSubjectView]="selectedSubjectView"
                     [trainingInstanceId]="trainingInstanceId"
-                    [selectedTrainees]="hurdlingTrainees$ | async"
+                    [selectedSubjects]="hurdlingSubjects$ | async"
                 />
             </div>
             <div class="overview-container">
@@ -67,7 +68,7 @@
                      [ngStyle]="{'justify-content': 'center'}">
                     <div class="overview-visualization-container">
                         <div class="name-header">Individual Walkthrough for
-                            <div *ngIf="selectedTraineeView === 'avatar' else noAvatar">
+                            <div *ngIf="selectedSubjectView === 'avatar' else noAvatar">
                 <span *ngFor="let traineeId of lineTrainees">
                   <img
                       class="trainee-avatar"
